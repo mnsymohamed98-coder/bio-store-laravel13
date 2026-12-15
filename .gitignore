@@ -10,3 +10,5 @@
 /storage/logs/*
 /.phpunit.cache
 /.phpunit.result.cache
+
+database/*.sqlite
