@@ -6,14 +6,25 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
 
 class ProductController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $products = Product::with('category')->latest()->get();
+        $categories = Category::orderBy('name')->get();
+        $selectedCategory = $request->query('category_id');
+        if (!is_string($selectedCategory) || !ctype_digit($selectedCategory) || !$categories->contains('id', (int) $selectedCategory)) {
+            $selectedCategory = null;
+        }
 
-        return view('admin.products.index', compact('products'));
+        $query = Product::with('category')->where('user_id', Auth::id())->latest();
+        if ($selectedCategory) {
+            $query->where('category_id', $selectedCategory);
+        }
+        $products = $query->paginate(5)->withQueryString();
+
+        return view('admin.products.index', compact('products', 'categories', 'selectedCategory'));
     }
 
     public function create()
@@ -27,8 +38,8 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
-            'quantity' => ['required', 'integer', 'min:0'],
-            'price' => ['required', 'numeric', 'min:0'],
+            'quantity' => ['required', 'integer', 'min:0', 'max:2147483647'],
+            'price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'description' => ['nullable', 'string', 'max:2000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'category_id' => ['required', 'integer', 'exists:categories,id'],
@@ -48,10 +59,15 @@ class ProductController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            $validated['image_path'] = $request->file('image')->store('products', 'public');
+            $path = $request->file('image')->store('products', 'public');
+            if (!$path) {
+                return back()->withInput()->withErrors(['image' => 'تعذر حفظ الصورة. تحقق من صلاحيات مجلد التخزين.']);
+            }
+            $validated['image_path'] = $path;
         }
         unset($validated['image']);
 
+        $validated['user_id'] = Auth::id();
         Product::create($validated);
 
         return redirect()->route('admin.products.index')
@@ -60,6 +76,8 @@ class ProductController extends Controller
 
     public function edit(Product $product)
     {
+        abort_unless((int) $product->user_id === (int) Auth::id(), 403);
+
         $categories = Category::orderBy('name')->get();
 
         return view('admin.products.edit', compact('product', 'categories'));
@@ -67,10 +85,12 @@ class ProductController extends Controller
 
     public function update(Request $request, Product $product)
     {
+        abort_unless((int) $product->user_id === (int) Auth::id(), 403);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
-            'quantity' => ['required', 'integer', 'min:0'],
-            'price' => ['required', 'numeric', 'min:0'],
+            'quantity' => ['required', 'integer', 'min:0', 'max:2147483647'],
+            'price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'description' => ['nullable', 'string', 'max:2000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'category_id' => ['required', 'integer', 'exists:categories,id'],
@@ -91,15 +111,19 @@ class ProductController extends Controller
 
         unset($validated['image']);
 
+        $oldImage = $product->image_path;
         if ($request->hasFile('image')) {
-            if ($product->image_path) {
-                Storage::disk('public')->delete($product->image_path);
+            $path = $request->file('image')->store('products', 'public');
+            if (!$path) {
+                return back()->withInput()->withErrors(['image' => 'تعذر حفظ الصورة. تحقق من صلاحيات مجلد التخزين.']);
             }
-
-            $validated['image_path'] = $request->file('image')->store('products', 'public');
+            $validated['image_path'] = $path;
         }
 
         $product->update($validated);
+        if (isset($validated['image_path']) && $oldImage) {
+            Storage::disk('public')->delete($oldImage);
+        }
 
         return redirect()->route('admin.products.index')
             ->with('success', 'تم تعديل المنتج بنجاح.');
@@ -107,6 +131,8 @@ class ProductController extends Controller
 
     public function destroy(Product $product)
     {
+        abort_unless((int) $product->user_id === (int) Auth::id(), 403);
+
         if ($product->image_path) {
             Storage::disk('public')->delete($product->image_path);
         }

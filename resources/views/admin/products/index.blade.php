@@ -5,11 +5,21 @@
 <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
         <h1 class="h3 mb-1 text-gray-800">المنتجات</h1>
-        <p class="mb-0 text-muted">إدارة المنتجات الموجودة في المتجر.</p>
+        <p class="mb-0 text-muted">إدارة المنتجات التي أضفتها إلى المتجر.</p>
     </div>
     <a href="{{ route('admin.products.create') }}" class="btn btn-bio"><i class="fas fa-plus ml-1"></i> إضافة منتج</a>
 </div>
 
+<form action="{{ route('admin.products.index') }}" method="GET" class="form-inline mb-3">
+    <label for="category_id" class="ml-2">الصنف:</label>
+    <select id="category_id" name="category_id" class="form-control ml-2">
+        <option value="">كل الأصناف</option>
+        @foreach($categories as $category)
+            <option value="{{ $category->id }}" @selected($selectedCategory == $category->id)>{{ $category->name }}</option>
+        @endforeach
+    </select>
+    <button type="submit" class="btn btn-bio">عرض</button>
+</form>
 <div class="card shadow-sm">
     <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-bio">قائمة المنتجات</h6></div>
     <div class="card-body">
@@ -24,7 +34,7 @@
                     <tbody>
                     @foreach ($products as $product)
                         <tr>
-                            <td>{{ $loop->iteration }}</td>
+                            <td>{{ $products->firstItem() + $loop->index }}</td>
                             <td>
                                 @if ($product->image_path)
                                     <img src="{{ asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}" class="bio-table-image">
@@ -49,6 +59,7 @@
                 </table>
             </div>
         @endif
+        <div class="d-flex justify-content-center mt-3">{{ $products->links() }}</div>
     </div>
 </div>
 @endsection

@@ -132,3 +132,8 @@ label { font-weight: 600; }
     .bio-slide-content p { font-size: .9rem; }
     .bio-chart-wrap { min-height: 250px; }
 }
+
+/* Pagination and authentication use the original Bio Store colors. */
+.pagination .page-link { color: #3f704d; }
+.pagination .page-item.active .page-link { background: #3f704d; border-color: #3f704d; color: #fff; }
+.bio-auth-card { max-width: 480px; margin: 0 auto; }

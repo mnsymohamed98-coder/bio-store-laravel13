@@ -22,7 +22,7 @@
                     <tbody>
                     @foreach ($categories as $category)
                         <tr>
-                            <td>{{ $loop->iteration }}</td>
+                            <td>{{ $categories->firstItem() + $loop->index }}</td>
                             <td>{{ $category->name }}</td>
                             <td>{{ $category->products_count }}</td>
                             <td class="actions-cell">
@@ -38,6 +38,7 @@
                 </table>
             </div>
         @endif
+        <div class="d-flex justify-content-center mt-3">{{ $categories->links() }}</div>
     </div>
 </div>
 @endsection

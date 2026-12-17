@@ -6,7 +6,7 @@
 <div class="d-sm-flex align-items-center justify-content-between mb-4">
     <div>
         <h1 class="h3 mb-1 text-gray-800">لوحة التحكم</h1>
-        <p class="mb-0 text-muted">ملخص إدارة متجر بيو.</p>
+        <p class="mb-0 text-muted">مرحبًا {{ Auth::user()->name }}، هذا ملخص منتجاتك في متجر بيو.</p>
     </div>
     <a href="{{ route('admin.products.create') }}" class="btn btn-bio shadow-sm">
         <i class="fas fa-plus fa-sm ml-1"></i> إضافة منتج
@@ -19,7 +19,7 @@
             <div class="card-body">
                 <div class="row no-gutters align-items-center">
                     <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-bio text-uppercase mb-1">عدد المنتجات</div>
+                        <div class="text-xs font-weight-bold text-bio text-uppercase mb-1">عدد منتجاتي</div>
                         <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $productsCount }}</div>
                     </div>
                     <div class="col-auto"><i class="fas fa-box fa-2x text-bio-light"></i></div>
@@ -76,7 +76,7 @@
                 <h6 class="m-0 font-weight-bold text-bio">ملخص المتجر</h6>
             </div>
             <div class="card-body d-flex flex-column justify-content-center">
-                <div class="d-flex justify-content-between border-bottom py-3"><span>إجمالي المنتجات</span><strong>{{ number_format($productsCount) }}</strong></div>
+                <div class="d-flex justify-content-between border-bottom py-3"><span>إجمالي منتجاتي</span><strong>{{ number_format($productsCount) }}</strong></div>
                 <div class="d-flex justify-content-between border-bottom py-3"><span>عدد الأصناف</span><strong>{{ number_format($categoriesCount) }}</strong></div>
                 <div class="d-flex justify-content-between py-3"><span>إجمالي الكمية</span><strong>{{ number_format($totalQuantity) }}</strong></div>
             </div>

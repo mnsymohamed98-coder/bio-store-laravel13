@@ -29,7 +29,7 @@
             <h2 class="h3 font-weight-bold text-gray-800 mb-1">منتجات المتجر</h2>
             <p class="text-muted mb-0">المنتجات المضافة من لوحة إدارة المتجر.</p>
         </div>
-        <form action="{{ route('home') }}" method="GET" class="form-inline bio-filter mt-3 mt-md-0">
+        <form action="{{ route('home') }}#products" method="GET" class="form-inline bio-filter mt-3 mt-md-0">
             <label for="category_id" class="ml-2">اختر الصنف:</label>
             <select id="category_id" name="category_id" class="form-control ml-2">
                 <option value="">كل الأصناف</option>
@@ -73,5 +73,6 @@
             @endforeach
         </div>
     @endif
+    <div class="d-flex justify-content-center mt-4">{{ $products->links() }}</div>
 </section>
 @endsection

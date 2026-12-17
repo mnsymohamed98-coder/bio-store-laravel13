@@ -18,13 +18,20 @@
         <div class="collapse navbar-collapse" id="frontNav">
             <ul class="navbar-nav mr-auto">
                 <li class="nav-item"><a class="nav-link" href="{{ route('home') }}">الرئيسية</a></li>
-                <li class="nav-item"><a class="nav-link" href="#products">المنتجات</a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ route('admin.dashboard') }}">لوحة الإدارة</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#products">المنتجات</a></li>
+                @guest
+                    <li class="nav-item"><a class="nav-link" href="{{ route('login') }}">تسجيل الدخول</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('register') }}">إنشاء حساب</a></li>
+                @else
+                    <li class="nav-item"><a class="nav-link" href="{{ route('admin.dashboard') }}">لوحة الإدارة</a></li>
+                    <li class="nav-item"><form action="{{ route('logout') }}" method="POST">@csrf <button class="btn btn-link nav-link" type="submit">تسجيل الخروج</button></form></li>
+                @endguest
             </ul>
         </div>
     </div>
 </nav>
 
+@if (!View::hasSection('hideHero'))
 <header class="bio-hero">
     <div class="container">
         <div class="row align-items-center">
@@ -40,6 +47,7 @@
         </div>
     </div>
 </header>
+@endif
 
 <main class="container py-5">
     @yield('content')

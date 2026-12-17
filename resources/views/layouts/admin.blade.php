@@ -66,7 +66,14 @@
                     <i class="fa fa-bars"></i>
                 </button>
                 <div class="font-weight-bold text-dark">لوحة إدارة متجر بيو</div>
-                <ul class="navbar-nav mr-auto">
+                <ul class="navbar-nav mr-auto align-items-center">
+                    <li class="nav-item px-2 text-dark">{{ Auth::user()->name }}</li>
+                    <li class="nav-item">
+                        <form action="{{ route('logout') }}" method="POST" class="m-0">
+                            @csrf
+                            <button class="btn btn-link text-bio" type="submit"><i class="fas fa-sign-out-alt"></i> خروج</button>
+                        </form>
+                    </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{{ route('home') }}" target="_blank">
                             <i class="fas fa-external-link-alt ml-1"></i> زيارة المتجر
